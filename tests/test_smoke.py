@@ -413,6 +413,23 @@ class TestCwdPathScope(Base):
         out = self._run("curl http://example.com/x")
         self.assertEqual(out, {})
 
+    def test_bare_existing_dir_applies(self):
+        (self.proj / "src").mkdir()
+        out = self._run("grep -rn X src")
+        self.assertIn("hookSpecificOutput", out)
+
+    def test_bare_existing_file_applies(self):
+        (self.proj / "build.py").write_text("", encoding="utf-8")
+        out = self._run("python build.py")
+        self.assertIn("hookSpecificOutput", out)
+
+    @unittest.skipUnless(os.name == "nt", "MSYS 경로는 Windows 전용")
+    def test_msys_path_applies(self):
+        p = os.path.abspath(str(self.proj)).replace("\\", "/")
+        msys = "/" + p[0].lower() + p[2:]
+        out = self._run(f"cd {msys} && grep -rn X nothing")
+        self.assertIn("hookSpecificOutput", out)
+
     def test_absent_flag_fires_regardless(self):
         # cwd_path_scope 없는 룰은 경로 무관 발동(하위호환).
         self.write_rule(self.proj, "hookify.plain.local.md",

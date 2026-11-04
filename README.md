@@ -70,7 +70,7 @@ conditions:
 전역 룰은 기본적으로 모든 프로젝트에서 발동한다. frontmatter 플래그로 발동 범위를 좁힐 수 있다.
 
 - `cwd_scope: true` + `cwd_pattern` — 세션 작업 디렉터리(cwd)가 `cwd_pattern`(정규식)과 일치하는 워크스페이스에서만 발동한다. 경로 구분자는 `[\\/]` 로 Windows·POSIX 모두 매칭한다. `cwd_scope: true` 인데 `cwd_pattern` 이 비면 어디서도 발동하지 않는다(fail-safe).
-- `cwd_path_scope: true` — bash·powershell 명령 인자나 편집 도구(Edit·MultiEdit·Write)의 `file_path` 가 cwd 안 파일을 가리킬 때만 발동한다. cwd 밖만 가리키거나(`~/.claude/x`) 경로 토큰이 없으면(`ls`·`python build.py`) skip 한다. 구분자(`/`·`\`·`~`) 있는 토큰만 경로로 보는 휴리스틱이라 best-effort 다.
+- `cwd_path_scope: true` — bash·powershell 명령 인자나 편집 도구(Edit·MultiEdit·Write)의 `file_path` 가 cwd 안 파일을 가리킬 때만 발동한다. cwd 밖만 가리키거나(`~/.claude/x`) 경로 토큰이 없으면(`ls`·`grep X nosuchdir`) skip 한다. 구분자(`/`·`\`·`~`) 있는 토큰과 cwd 아래에 실제로 있는 이름(`src`·`build.py`)을 경로로 보고, Windows 에서는 MSYS 경로(`/c/...`)를 `C:/...` 로 바꿔 보는 휴리스틱이라 best-effort 다.
 - 두 플래그는 독립이며 병용 시 AND 로 결합된다. 미설정 룰은 기존대로 전역 발동한다(하위호환).
 
 예 — 위 `no-force-push` 룰을 `myapp` 작업 중에만 적용하려면 frontmatter 에 다음을 추가한다:

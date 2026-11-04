@@ -86,6 +86,14 @@ hookify-global 은 Anthropic 의 hookify 플러그인을 fork 하여 결정적 �
 - **수용 기준**: 명령이 cwd 안 경로(`./src/x`·절대 in-cwd) 포함 → 발동. cwd 밖 절대경로만(`~/.claude/x`) → skip. 경로 토큰 없음(`ls`·`build.py`) → skip. 안+밖 혼합 → 발동(안 경로 존재). 편집 도구는 `file_path` 가 cwd 안 → 발동, 밖 → skip(`command` 키 없어도 동작). `cwd_path_scope` 부재 룰은 영향 없음(하위호환). `cwd_scope`(patch 08)와 독립이며 병용 가능(둘 다 AND).
 - **한계(휴리스틱)**: 구분자(`/`·`\`·`~`) 있는 토큰만 경로로 본다. 따라서 cwd 루트의 구분자 없는 파일명(`rm config.json`)·`$VAR` 로 조립된 경로는 미감지(skip), `sed s/a/b/`·`echo a/b` 등 슬래시 포함 비경로 토큰은 과차단될 수 있다(URL `scheme://…` 은 예외 처리). 공백 포함 경로는 `split()` 로 분절될 수 있다. `command` 와 `file_path` 둘 다 없는 도구(예: WebFetch)에는 발동하지 않는다. ctx 유도 목적상 오판은 비치명적이며 정밀 분석엔 셸 토크나이저가 필요하다(범위 외).
 
+### 10-cwd-path-scope-bare-msys.patch (P1)
+- **변경 파일**: `core/rule_engine.py`
+- **의도**: patch 09 의 경로 판정에서 두 가지 미감지를 닫는다. (1) 구분자 없는 토큰도 cwd 아래에 실제로 있으면(`os.path.lexists(cwd/tok)`) 경로로 본다. (2) Windows 에서 MSYS 경로(`/c/...`)를 `C:/...` 로 바꾼 뒤 판정한다.
+- **근거**: `grep -rn X src` 와 `cd /c/proj && grep ...` 가 cwd 안을 건드리는데도 `block-shell` 을 우회했다. Python 3.14 의 `os.path.isabs('/z/...')` 가 `False` 라서 MSYS 경로가 `Z:\z\...` 로 풀렸다.
+- **수용 기준**: cwd 에 `src/` 가 있으면 `grep X src` → 발동. cwd 에 `build.py` 가 있으면 `python build.py` → 발동. Windows 에서 `/c/<cwd>` 를 가리키는 토큰 → 발동. 없는 이름(`grep X nosuchdir`)·`ls`·`cmd /c dir`·URL·cwd 밖 경로 → skip(patch 09 와 동일). 빈 토큰(`""`)은 무시한다.
+- **동작 변경**: patch 09 의 "`python build.py` → skip" 은 cwd 에 `build.py` 가 실제로 있으면 더 이상 성립하지 않는다. `dotnet build X.sln`·`graphify update .` 처럼 cwd 항목을 인자로 받는 비변경 명령도 발동한다.
+- **한계**: 인자 이름이 cwd 항목 이름과 우연히 같으면 경로로 오인한다(예: `build/` 폴더가 있을 때 `git checkout build`). MSYS 변환은 `/<한 글자>/` 로 시작할 때만 하므로 `/c` 단독 토큰은 바꾸지 않는다. `--opt=src/x` 값 분리·리다이렉션 접두 제거·`shlex` 분리는 범위 외다.
+
 ## 라이선스
 - 원본·본 fork 모두 Apache License 2.0. 레포 루트와 `dist/` 양쪽에 `LICENSE` 를 포함한다.
 - Anthropic 상표나 "official" 표기를 사칭하지 않는다.

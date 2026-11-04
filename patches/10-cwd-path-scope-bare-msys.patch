@@ -1,0 +1,33 @@
+--- a/core/rule_engine.py
++++ b/core/rule_engine.py
+@@ -159,8 +159,9 @@ class RuleEngine:
+     def _command_targets_inside_cwd(self, tool_input: Dict[str, Any], cwd: str) -> bool:
+         """명령 인자 또는 편집 도구(file_path)의 파일 경로가 cwd 안을 가리키는지 확인한다.
+ 
+-        구분자(슬래시·역슬래시·~)가 있는 토큰만 경로로 본다. 경로를 특정할 수
+-        없으면 False, cwd 밖만 가리켜도 False.
++        구분자(슬래시·역슬래시·~)가 있는 토큰이나 cwd 아래에 실제로 있는 이름을
++        경로로 본다. Windows 에서는 MSYS 경로(/c/...)를 C:/... 로 바꿔 본다.
++        경로를 특정할 수 없으면 False, cwd 밖만 가리켜도 False.
+         """
+         if not cwd:
+             return False
+@@ -177,10 +178,17 @@ class RuleEngine:
+             tokens.append(file_path)
+         for tok in tokens:
+             tok = tok.strip('\'"')
+-            if '/' not in tok and '\\' not in tok and not tok.startswith('~'):
++            if not tok:
+                 continue
+             if re.match(r'[a-z][a-z0-9+.-]*://', tok, re.IGNORECASE):
+                 continue  # URL(http://·git:// 등)은 파일 경로 아님
++            if os.name == 'nt':
++                m = re.match(r'/([a-zA-Z])/', tok)
++                if m:
++                    tok = m.group(1).upper() + ':' + tok[2:]
++            if '/' not in tok and '\\' not in tok and not tok.startswith('~') \
++                    and not os.path.lexists(os.path.join(cwd, tok)):
++                continue
+             p = os.path.expanduser(tok)
+             if not os.path.isabs(p):
+                 p = os.path.join(cwd, p)
