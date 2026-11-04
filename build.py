@@ -49,7 +49,7 @@ EXPECTED_PATCHES = [
     "10-cwd-path-scope-bare-msys.patch",
 ]
 
-VERSION_RE = re.compile(r"^0\.1\.0-global\.\d+$")
+VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(-global\.\d+)?$")
 TEXT_SUFFIX = {".py", ".json", ".md"}
 
 
@@ -144,7 +144,7 @@ def apply_patches(staging: Path) -> None:
 
 def write_plugin_json(staging: Path) -> None:
     if not VERSION_RE.match(PLUGIN_VERSION):
-        die(f"PLUGIN_VERSION 형식 위반: {PLUGIN_VERSION} (기대: 0.1.0-global.N)")
+        die(f"PLUGIN_VERSION 형식 위반: {PLUGIN_VERSION} (기대: X.Y.Z 또는 X.Y.Z-global.N)")
     data = {
         "name": PLUGIN_NAME,
         "version": PLUGIN_VERSION,

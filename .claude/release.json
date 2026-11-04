@@ -1,0 +1,6 @@
+{
+  "versionSource": "build.py",
+  "pattern": "PLUGIN_VERSION = \"<v>\"",
+  "buildCommand": "python build.py",
+  "testCommand": "python -m unittest discover -s tests -p \"test_*.py\""
+}
