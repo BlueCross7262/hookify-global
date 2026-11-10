@@ -253,9 +253,9 @@ class TestHooksJson(Base):
                 for hook in group["hooks"]:
                     if hook.get("type") == "command":
                         self.assertIn("command", hook)
-                        # patch 03 환원: shell-form 유지(exec-form args 없음).
+                        # patch 03: shell-form 유지(exec-form args 없음) + `py -3` 런처.
                         self.assertNotIn("args", hook)
-                        self.assertTrue(hook["command"].startswith("python3 "))
+                        self.assertTrue(hook["command"].startswith("py -3 "))
 
 
 class TestPy38Import(Base):

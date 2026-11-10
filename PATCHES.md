@@ -40,13 +40,13 @@ hookify-global 은 Anthropic 의 hookify 플러그인을 fork 하여 결정적 �
 - **근거**: `extract_frontmatter` 의 `tuple[Dict[str, Any], str]` 반환 애너테이션이 Python 3.8 런타임에서 평가 실패한다. 애너테이션을 문자열로 지연 평가해 import 를 성공시킨다.
 - **수용 기준**: Python 3.8 에서 `import core.config_loader` 가 성공한다.
 
-### 03-hook-execform.patch (무효화 — 0바이트, 회귀 환원)
-- **상태**: 0바이트(빈 패치). `build.py` 가 0바이트 패치를 건너뛰므로 `hooks/hooks.json` 은 upstream 의 quoted shell-form 을 그대로 유지한다. `EXPECTED_PATCHES` 6슬롯 구조 보존을 위해 파일명만 남긴다.
-- **원래 의도(폐기)**: 4개 이벤트(PreToolUse·PostToolUse·Stop·UserPromptSubmit) 훅을 shell form 에서 exec form(`command`+`args`)으로 전환하려 했다.
-- **회귀 사유**: exec form 은 shell 없이 바이너리를 직접 spawn 한다(Node `child_process.spawn(shell:false)`). Windows 에서 `python3` 는 `.cmd` shim(`python3.cmd → python.exe`)이라 shell 없이는 실행되지 않아, 모든 훅 이벤트(매 도구 호출·프롬프트 제출)마다 exit 9009 / stderr `Python` 으로 실패했다 — 사용자에게 "Failed with non-blocking status code: Python" 로 노출.
-- **재현 증거**: `spawnSync('python3', [...], {shell:false})` → status 9009 / stderr "Python"; `{shell:true}` → status 0. upstream 및 타 플러그인은 전부 shell-form 이라 무영향.
-- **공백 경로**: upstream 의 `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/X.py"` 가 이미 `"..."` 따옴표로 방어하므로 별도 패치 불필요. (원래 patch 03 이 풀려던 문제는 upstream 에 이미 없었다.)
-- **수용 기준**: dist·캐시의 hooks.json 이 shell-form(`args` 없음)이고, 하네스가 shell 경유로 훅을 정상 실행(exit 0)한다.
+### 03-hook-execform.patch (P0, Windows 런처 치환)
+- **변경 파일**: `hooks/hooks.json`
+- **의도**: 4개 이벤트(PreToolUse·PostToolUse·Stop·UserPromptSubmit) 훅 command 의 `python3` 를 `py -3` (Windows Python 런처)으로 치환한다. shell-form(`command` 문자열, `args` 없음)과 `"${CLAUDE_PLUGIN_ROOT}/hooks/X.py"` 의 따옴표 처리는 upstream 그대로 유지한다.
+- **근거**: Windows 에서 `python3` 는 `.cmd` shim 또는 Microsoft Store 별칭이라 환경에 따라 실패(exit 9009 / "Python")한다. `py -3` 는 런처가 설치된 Windows 에서 안정적으로 Python 3 을 찾는다.
+- **금지 사항(과거 회귀)**: exec form(`command`+`args`)으로 전환하지 말 것. 셸 없이 spawn 하면 `.cmd` shim 이 실행되지 못해 모든 훅이 exit 9009 로 실패한다(`spawnSync('python3', [...], {shell:false})` → 9009, `{shell:true}` → 0).
+- **제약**: `py` 런처가 없는 환경(Linux·macOS 등)에서는 훅이 실행되지 않는다. 비-Windows 에서 쓰려면 이 패치를 비워 upstream 의 `python3` 를 유지하라.
+- **수용 기준**: dist 의 hooks.json 4개 훅이 모두 `py -3 "..."` shell-form 이고 `args` 가 없다.
 
 ### 04-global-rules-dedup.patch (P1, 본래 목표)
 - **변경 파일**: `core/config_loader.py`

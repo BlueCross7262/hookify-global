@@ -115,13 +115,12 @@ claude plugin validate .        # marketplace.json
 
 `claude` CLI 가 없으면 검증은 skip 한다.
 
-## 네이티브 Windows override
-기본 훅은 shell-form `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/<event>.py"` 다(`hooks/hooks.json`). 셸을 거치므로 `python3`
-(또는 `python3.cmd` shim)이 PATH 로 풀리는 환경이면 네이티브 Windows 에서도 그대로 동작한다. `python3` 가 없는 환경에서만
-`python3` 를 `py -3` 으로 바꾸는 패치를 `patches/03-hook-execform.patch` 에 넣고 `python3 build.py` 로 재빌드한다.
-이때도 반드시 shell-form 을 유지하라 — exec form(`command`+`args`)은 Windows 의 `python3` 가 `.cmd` shim 이라 셸 없이
-spawn 되지 못해 모든 훅이 exit 9009 로 실패한다(patch 03 이 이 사유로 무효화됨, `PATCHES.md` 참조). dist/캐시 수동 수정은
-임시 테스트용으로만 쓰고 커밋하지 않는다.
+## 네이티브 Windows 런처
+훅은 shell-form `py -3 "${CLAUDE_PLUGIN_ROOT}/hooks/<event>.py"` 다(`patches/03-hook-execform.patch` 로 upstream 의 `python3` 를 치환,
+`hooks/hooks.json`). `py` (Windows Python 런처)가 PATH 에 있어야 하며, 없는 Linux·macOS 에서는 훅이 실행되지 않으므로
+그런 환경에서는 patch 03 을 비우고(0바이트) `python3 build.py` 로 재빌드해 upstream 의 `python3` 를 유지한다.
+반드시 shell-form 을 유지하라 — exec form(`command`+`args`)은 Windows 의 `.cmd` shim 이 셸 없이 spawn 되지 못해
+모든 훅이 exit 9009 로 실패한다(`PATCHES.md` 참조). dist/캐시 수동 수정은 임시 테스트용으로만 쓰고 커밋하지 않는다.
 
 ## 두 번째 머신(Tailscale 듀얼머신)
 
