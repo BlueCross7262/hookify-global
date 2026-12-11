@@ -79,12 +79,7 @@ class Rule:
             )]
 
         raw_hook_event = frontmatter.get('hook_event')
-        if isinstance(raw_hook_event, list):
-            hook_event_items = raw_hook_event
-        elif raw_hook_event is None or raw_hook_event == '':
-            hook_event_items = []
-        else:
-            hook_event_items = str(raw_hook_event).split(',')
+        hook_event_items = raw_hook_event if isinstance(raw_hook_event, list) else ('' if raw_hook_event is None else str(raw_hook_event)).split(',')
         hook_events = tuple(s.strip().lower() for s in map(str, hook_event_items) if s.strip())
 
         return cls(

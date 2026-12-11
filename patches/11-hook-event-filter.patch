@@ -1,5 +1,5 @@
 diff --git a/core/config_loader.py b/core/config_loader.py
-index f48b8c9..8cea157 100644
+index f48b8c9..a3cdbc8 100644
 --- a/core/config_loader.py
 +++ b/core/config_loader.py
 @@ -45,6 +45,7 @@ class Rule:
@@ -10,23 +10,18 @@ index f48b8c9..8cea157 100644
  
      @classmethod
      def from_dict(cls, frontmatter: Dict[str, Any], message: str) -> 'Rule':
-@@ -77,6 +78,15 @@ class Rule:
+@@ -77,6 +78,10 @@ class Rule:
                  pattern=simple_pattern
              )]
  
 +        raw_hook_event = frontmatter.get('hook_event')
-+        if isinstance(raw_hook_event, list):
-+            hook_event_items = raw_hook_event
-+        elif raw_hook_event is None or raw_hook_event == '':
-+            hook_event_items = []
-+        else:
-+            hook_event_items = str(raw_hook_event).split(',')
++        hook_event_items = raw_hook_event if isinstance(raw_hook_event, list) else ('' if raw_hook_event is None else str(raw_hook_event)).split(',')
 +        hook_events = tuple(s.strip().lower() for s in map(str, hook_event_items) if s.strip())
 +
          return cls(
              name=frontmatter.get('name', 'unnamed'),
              enabled=frontmatter.get('enabled', True),
-@@ -89,6 +99,7 @@ class Rule:
+@@ -89,6 +94,7 @@ class Rule:
              cwd_scope=frontmatter.get('cwd_scope', False),
              cwd_pattern=frontmatter.get('cwd_pattern', ''),
              cwd_path_scope=frontmatter.get('cwd_path_scope', False),
