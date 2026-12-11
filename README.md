@@ -82,6 +82,23 @@ cwd_pattern: myapp
 
 세부 동작·한계는 [`PATCHES.md`](./PATCHES.md) 의 patch 08·09 를 참조하라.
 
+### hook event 선택 (PreToolUse 에서만 검사)
+룰은 기본적으로 모든 hook event(`PreToolUse`·`PostToolUse`·`Stop`·`UserPromptSubmit`)에서 검사된다.
+그래서 `warn` 룰은 도구를 한 번 쓸 때 PreToolUse 와 PostToolUse 에서 경고를 두 번 낸다.
+frontmatter 에 `hook_event` 를 적으면 그 hook event 에서만 검사한다.
+
+```yaml
+hook_event: PreToolUse
+```
+
+- 여러 개는 쉼표 목록(`PreToolUse, Stop`)이나 YAML 목록으로 적는다.
+  대소문자는 무시한다.
+- `hook_event` 가 없거나 빈 값이면 기존처럼 모든 hook event 에서 검사한다.
+- hook event 이름이 아닌 값(오타, `true`·`false`)이면 그 룰은 어디서도 발동하지 않는다.
+  `block` 룰이면 차단이 사라지므로 값을 정확히 적는다.
+
+세부 동작은 [`PATCHES.md`](./PATCHES.md) 의 patch 11 을 참조하라.
+
 ## upstream 추적
 - 원본은 git submodule + sparse-checkout(cone)로 `plugins/hookify` 만 실체화해 추적한다.
 - 추적 브랜치는 `main`, 고정 SHA 는 `UPSTREAM_SHA` 에 기록된다.

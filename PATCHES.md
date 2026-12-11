@@ -94,6 +94,19 @@ hookify-global 은 Anthropic 의 hookify 플러그인을 fork 하여 결정적 �
 - **동작 변경**: patch 09 의 "`python build.py` → skip" 은 cwd 에 `build.py` 가 실제로 있으면 더 이상 성립하지 않는다. `dotnet build X.sln`·`graphify update .` 처럼 cwd 항목을 인자로 받는 비변경 명령도 발동한다.
 - **한계**: 인자 이름이 cwd 항목 이름과 우연히 같으면 경로로 오인한다(예: `build/` 폴더가 있을 때 `git checkout build`). MSYS 변환은 `/<한 글자>/` 로 시작할 때만 하므로 `/c` 단독 토큰은 바꾸지 않는다. `--opt=src/x` 값 분리·리다이렉션 접두 제거·`shlex` 분리는 범위 외다.
 
+### 11-hook-event-filter.patch (P1)
+- 변경 파일: `core/config_loader.py`, `core/rule_engine.py`, `skills/writing-rules/SKILL.md`
+- 의도: 룰 frontmatter 에 `hook_event` 를 추가한다.
+  값에 적은 Claude Code hook event(`PreToolUse`·`PostToolUse`·`Stop`·`UserPromptSubmit`)에서만 룰이 발동한다.
+  값은 문자열 하나, 쉼표 목록(`PreToolUse, Stop`), YAML 목록을 받고 대소문자를 무시한다.
+- 근거: 룰 조건은 `tool_input` 만 비교하므로 같은 룰이 PreToolUse 와 PostToolUse 에서 똑같이 맞는다.
+  그래서 `warn` 룰은 도구 한 번에 경고를 두 번 냈고, 한 시점만 고를 방법이 없었다.
+- 수용 기준: `hook_event: PreToolUse` 룰은 PreToolUse 입력에서 발동하고 PostToolUse·Stop 입력에서 발동하지 않는다.
+  `hook_event` 가 없거나 빈 값인 룰은 기존처럼 모든 hook event 에서 발동한다(하위호환).
+  hook 입력에 `hook_event_name` 이 없으면 `hook_event` 가 있는 룰은 발동하지 않는다.
+- 알 수 없는 값: 오타(`PreTool`)나 `true`·`false` 처럼 hook event 이름이 아닌 값이면 그 룰은 어디서도 발동하지 않는다.
+  `block` 룰이면 차단이 조용히 사라지므로 값을 정확히 적어야 한다.
+
 ## 라이선스
 - 원본·본 fork 모두 Apache License 2.0. 레포 루트와 `dist/` 양쪽에 `LICENSE` 를 포함한다.
 - Anthropic 상표나 "official" 표기를 사칭하지 않는다.
