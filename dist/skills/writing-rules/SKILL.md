@@ -50,6 +50,14 @@ Can include markdown formatting, warnings, suggestions, etc.
 - `block`: Prevent operation (PreToolUse) or stop session (Stop events)
 - If omitted, defaults to `warn`
 
+**hook_event** (optional): Which Claude Code hook events run this rule
+- Omit (or leave empty) to run on every hook event (default)
+- `PreToolUse`: Only before a tool runs, so `warn` shows once per tool call
+- `PostToolUse`, `Stop`, `UserPromptSubmit`: Only on that hook event
+- Several events: comma-separated (`PreToolUse, Stop`) or a YAML list
+- Case-insensitive
+- An unknown value (typo, `true`, `false`) matches no hook event, so the rule never fires anywhere
+
 **pattern** (simple format): Regex pattern to match
 - Used for simple single-condition rules
 - Matches against command (bash) or new_text (file)

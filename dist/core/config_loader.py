@@ -45,6 +45,7 @@ class Rule:
     cwd_scope: bool = False  # cwd 기반 워크스페이스 스코프 활성화 여부
     cwd_pattern: str = ""  # cwd_scope 활성 시 매칭할 작업 디렉터리 정규식
     cwd_path_scope: bool = False  # 명령 인자의 파일 경로가 cwd 안일 때만 발동
+    hook_events: tuple = ()
 
     @classmethod
     def from_dict(cls, frontmatter: Dict[str, Any], message: str) -> 'Rule':
@@ -77,6 +78,15 @@ class Rule:
                 pattern=simple_pattern
             )]
 
+        raw_hook_event = frontmatter.get('hook_event')
+        if isinstance(raw_hook_event, list):
+            hook_event_items = raw_hook_event
+        elif raw_hook_event is None or raw_hook_event == '':
+            hook_event_items = []
+        else:
+            hook_event_items = str(raw_hook_event).split(',')
+        hook_events = tuple(s.strip().lower() for s in map(str, hook_event_items) if s.strip())
+
         return cls(
             name=frontmatter.get('name', 'unnamed'),
             enabled=frontmatter.get('enabled', True),
@@ -89,6 +99,7 @@ class Rule:
             cwd_scope=frontmatter.get('cwd_scope', False),
             cwd_pattern=frontmatter.get('cwd_pattern', ''),
             cwd_path_scope=frontmatter.get('cwd_path_scope', False),
+            hook_events=hook_events,
         )
 
 

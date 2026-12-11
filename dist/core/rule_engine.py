@@ -110,6 +110,9 @@ class RuleEngine:
         tool_name = input_data.get('tool_name', '')
         tool_input = input_data.get('tool_input', {})
 
+        if rule.hook_events and (input_data.get('hook_event_name') or '').lower() not in rule.hook_events:
+            return False
+
         # cwd_scope: 활성 시 cwd가 패턴과 일치하는 워크스페이스에서만 룰을 발동한다.
         # 패턴이 비면(오타·누락) 전역 차단으로 새지 않도록 어디서도 발동하지 않는다(fail-safe).
         if rule.cwd_scope:

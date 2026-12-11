@@ -47,6 +47,7 @@ EXPECTED_PATCHES = [
     "08-cwd-scope.patch",
     "09-cwd-path-scope.patch",
     "10-cwd-path-scope-bare-msys.patch",
+    "11-hook-event-filter.patch",
 ]
 
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(-global\.\d+)?$")
